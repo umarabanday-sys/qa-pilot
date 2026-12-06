@@ -23,13 +23,10 @@ only when explicitly deleting volumes with `docker compose down -v`.
 
 The unified pre-built container image for all three services (`target_app`, `backend`, and `ui`) is hosted on Docker Hub:
 
-- **Docker Hub Repository:** `https://hub.docker.com/r/umarabanday/qa-pilot`
+- **Docker Hub Repository:** [umarabanday/qa-pilot on Docker Hub](https://hub.docker.com/r/umarabanday/qa-pilot)
 - **Pull Command:** `docker pull umarabanday/qa-pilot:latest`
 
 ### Option A: Pull & Run from Docker Hub (Recommended)
-```powershell
-# Create .env from .env.example and add your GOOGLE_API_KEY and API_ACCESS_TOKEN
-docker compose up -d
 
 
 ## Start the Docker stack
@@ -44,12 +41,10 @@ docker compose ps
 docker compose up -d
 ```
 
-The UI is available at `http://localhost:8501`, the backend docs at
-`http://localhost:8001/docs`, and the target app at `http://localhost:8000`.
-To rebuild only the backend after code changes, run
-`docker compose up -d --build backend`; its named checkpoint volume is retained.
+The UI is available at `http://localhost:8501`, the backend docs at `http://localhost:8001/docs`, and the target app at `http://localhost:8000`.
+To rebuild only the backend after code changes, run `docker compose up -d --build backend`; its named checkpoint volume is retained.
 
 ## Capstone links
 
-- Docker Hub Image: `docker pull <your-username>/qa-pilot-capstone:latest`
+- Docker Hub Image: `docker pull umarabanday/qa-pilot:latest`
 - Demo Video: Google Drive / Loom / YouTube link (verify sharing access before submitting).
