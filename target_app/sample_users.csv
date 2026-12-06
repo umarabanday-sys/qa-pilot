@@ -1,0 +1,3 @@
+user_id,email,cnic,age
+101,valid@example.com,61101-1111111-1,28
+102,invalid-email-format,bad-cnic,-5

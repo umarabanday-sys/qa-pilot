@@ -1,0 +1,69 @@
+services:
+  target_app:
+    image: umarabanday/qa-pilot:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qa-pilot-target
+    command: uvicorn target_app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    image: umarabanday/qa-pilot:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qa-pilot-backend
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8001
+    env_file:
+      - .env
+    environment:
+      - API_ACCESS_TOKEN=${API_ACCESS_TOKEN:?Set API_ACCESS_TOKEN in .env}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      - CHECKPOINT_DB_PATH=/app/data/checkpoints.sqlite
+      - LANGCHAIN_TRACING_V2=${LANGCHAIN_TRACING_V2:-false}
+      - LANGCHAIN_API_KEY=${LANGCHAIN_API_KEY:-}
+      - LANGCHAIN_PROJECT=${LANGCHAIN_PROJECT:-qa-pilot-capstone}
+    ports:
+      - "8001:8001"
+    volumes:
+      - qa_pilot_checkpoints:/app/data
+    depends_on:
+      target_app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  ui:
+    image: yourusername/qa-pilot:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qa-pilot-ui
+    command: streamlit run ui/app.py --server.port 8501 --server.address 0.0.0.0
+    env_file:
+      - .env
+    environment:
+      - BACKEND_URL=http://backend:8001
+      - API_ACCESS_TOKEN=${API_ACCESS_TOKEN:?Set API_ACCESS_TOKEN in .env}
+      - TARGET_APP_URL=${TARGET_APP_URL:-http://target_app:8000}
+    ports:
+      - "8501:8501"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  qa_pilot_checkpoints:
